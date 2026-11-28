@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#14532d">
+  <meta name="description" content="Snake clásico para el móvil, sin conexión">
+  <title>Snake</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ===== INICIO ===== -->
+  <section id="pantalla-inicio" class="pantalla activa">
+    <div class="inicio-cabecera">
+      <div class="logo" aria-hidden="true">
+        <span></span><span></span><span></span><span class="cabeza"></span><span class="manzana"></span>
+      </div>
+      <h1>Snake</h1>
+    </div>
+
+    <div class="grupo">
+      <div class="etiqueta">Modo</div>
+      <div class="segmentado" id="sel-modo">
+        <button data-valor="clasico">Clásico</button>
+        <button data-valor="sinparedes">Sin paredes</button>
+        <button data-valor="obstaculos">Obstáculos</button>
+      </div>
+      <p class="nota" id="desc-modo"></p>
+    </div>
+
+    <div class="grupo">
+      <div class="etiqueta">Velocidad</div>
+      <div class="segmentado" id="sel-velocidad">
+        <button data-valor="lenta">Lenta</button>
+        <button data-valor="normal">Normal</button>
+        <button data-valor="rapida">Rápida</button>
+      </div>
+    </div>
+
+    <p class="record-inicio" id="record-inicio"></p>
+
+    <button class="boton principal" id="btn-jugar">Jugar</button>
+    <div class="fila-botones">
+      <button class="boton" data-ir="estadisticas">Estadísticas</button>
+      <button class="boton" data-ir="ajustes">Ajustes</button>
+      <button class="boton" data-ir="ayuda">Cómo jugar</button>
+    </div>
+    <p class="version" id="txt-version"></p>
+  </section>
+
+  <!-- ===== PARTIDA ===== -->
+  <section id="pantalla-juego" class="pantalla">
+    <header class="barra-juego">
+      <button class="btn-barra" id="btn-menu-juego" aria-label="Pausa">❚❚</button>
+      <div class="marcador">
+        <div><span class="mini">Puntos</span><strong id="txt-puntos">0</strong></div>
+        <div><span class="mini">Récord</span><strong id="txt-record">0</strong></div>
+        <div><span class="mini">Largo</span><strong id="txt-largo">3</strong></div>
+      </div>
+      <span class="btn-barra fantasma"></span>
+    </header>
+
+    <div class="zona-tablero" id="zona-tablero">
+      <canvas id="tablero"></canvas>
+
+      <div class="capa" id="capa-inicio">
+        <div class="caja">
+          <p class="grande">Desliza para empezar</p>
+          <p class="nota" id="txt-capa-modo"></p>
+        </div>
+      </div>
+
+      <div class="capa oculta" id="capa-pausa">
+        <div class="caja">
+          <p class="grande">Pausa</p>
+          <button class="boton principal" id="btn-reanudar">Seguir</button>
+          <button class="boton" id="btn-reiniciar">Empezar de nuevo</button>
+          <button class="boton" id="btn-salir">Menú</button>
+        </div>
+      </div>
+
+      <div class="capa oculta" id="capa-fin">
+        <div class="caja">
+          <p class="grande" id="txt-fin-titulo">Fin de la partida</p>
+          <p class="puntos-fin" id="txt-fin-puntos">0</p>
+          <p class="nota" id="txt-fin-detalle"></p>
+          <button class="boton principal" id="btn-otra">Otra vez</button>
+          <button class="boton" id="btn-fin-menu">Menú</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cruceta" id="cruceta">
+      <button data-dir="arriba" class="c-arriba" aria-label="Arriba">▲</button>
+      <button data-dir="izquierda" class="c-izq" aria-label="Izquierda">◀</button>
+      <button data-dir="derecha" class="c-der" aria-label="Derecha">▶</button>
+      <button data-dir="abajo" class="c-abajo" aria-label="Abajo">▼</button>
+    </div>
+  </section>
+
+  <!-- ===== ESTADÍSTICAS ===== -->
+  <section id="pantalla-estadisticas" class="pantalla">
+    <header class="barra">
+      <button class="btn-volver" data-volver>‹ Menú</button>
+      <h2>Estadísticas</h2>
+    </header>
+    <div class="contenido">
+      <div class="segmentado" id="est-modo">
+        <button data-valor="clasico">Clásico</button>
+        <button data-valor="sinparedes">Sin paredes</button>
+        <button data-valor="obstaculos">Obstáculos</button>
+      </div>
+      <div id="est-tabla"></div>
+      <div id="est-total" class="tarjeta"></div>
+      <button class="boton peligro" id="btn-borrar-est">Borrar estadísticas</button>
+    </div>
+  </section>
+
+  <!-- ===== AJUSTES ===== -->
+  <section id="pantalla-ajustes" class="pantalla">
+    <header class="barra">
+      <button class="btn-volver" data-volver>‹ Menú</button>
+      <h2>Ajustes</h2>
+    </header>
+    <div class="contenido">
+      <div class="tarjeta">
+        <div class="ajuste">
+          <span>Tema</span>
+          <div class="segmentado pequeno" id="aj-tema">
+            <button data-valor="auto">Auto</button>
+            <button data-valor="claro">Claro</button>
+            <button data-valor="oscuro">Oscuro</button>
+          </div>
+        </div>
+        <label class="ajuste"><span>Cruceta de botones<small>Además de deslizar el dedo</small></span><input type="checkbox" id="aj-cruceta"></label>
+        <label class="ajuste"><span>Vibración</span><input type="checkbox" id="aj-vibracion"></label>
+        <label class="ajuste"><span>Sonido</span><input type="checkbox" id="aj-sonido"></label>
+        <label class="ajuste"><span>Manzana dorada<small>Aparece a veces y vale 50 puntos</small></span><input type="checkbox" id="aj-dorada"></label>
+        <label class="ajuste"><span>Acelerar al comer<small>Más rápido cada 5 manzanas</small></span><input type="checkbox" id="aj-acelerar"></label>
+        <label class="ajuste"><span>Cuadrícula visible</span><input type="checkbox" id="aj-cuadricula"></label>
+      </div>
+      <p class="nota">El modo de juego (Clásico, Sin paredes u Obstáculos) y la velocidad se eligen en la pantalla de inicio. Cada combinación tiene su propio récord.</p>
+    </div>
+  </section>
+
+  <!-- ===== AYUDA ===== -->
+  <section id="pantalla-ayuda" class="pantalla">
+    <header class="barra">
+      <button class="btn-volver" data-volver>‹ Menú</button>
+      <h2>Cómo jugar</h2>
+    </header>
+    <div class="contenido texto">
+      <p>Guía a la serpiente para que coma manzanas 🍎. Cada manzana la alarga una casilla. Pierdes si chocas contigo misma.</p>
+      <h3>Controles</h3>
+      <p>Desliza el dedo en cualquier parte de la pantalla hacia donde quieras girar. Si lo prefieres, activa la cruceta en Ajustes. Puedes encadenar dos giros rápidos seguidos.</p>
+      <h3>Modos</h3>
+      <ul>
+        <li><b>Clásico:</b> el borde del tablero mata.</li>
+        <li><b>Sin paredes:</b> al salir por un lado apareces por el contrario.</li>
+        <li><b>Obstáculos:</b> como el clásico, pero con muros dentro del tablero. Cambian en cada partida.</li>
+      </ul>
+      <h3>Puntos</h3>
+      <ul>
+        <li>Manzana roja: 10 puntos.</li>
+        <li>Manzana dorada: 50 puntos y crece una casilla. Aparece de vez en cuando y se va a los pocos segundos; el anillo marca el tiempo que le queda.</li>
+      </ul>
+      <h3>Velocidad</h3>
+      <p>Elige Lenta, Normal o Rápida. Si está activado «Acelerar al comer», la serpiente va un poco más deprisa cada 5 manzanas.</p>
+      <h3>Pausa</h3>
+      <p>Toca ❚❚ o el botón «atrás» del móvil. La partida se pausa sola si sales de la app.</p>
+    </div>
+  </section>
+
+  <div class="aviso oculto" id="aviso"></div>
+
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
