@@ -1,5 +1,5 @@
 /* Funcionamiento sin conexión. En cada cambio, sube VERSION (v1, v2, v3…). */
-const VERSION = 'v1';
+const VERSION = 'v3';
 const CACHE = 'snake-' + VERSION;
 
 const ARCHIVOS = [
@@ -9,9 +9,10 @@ const ARCHIVOS = [
   'game.js',
   'app.js',
   'manifest.webmanifest',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/icon-maskable-512.png',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable-512.png',
+  'manrope.woff2',
 ];
 
 self.addEventListener('install', e => {
@@ -36,10 +37,10 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(r => {
+    caches.match(req, { ignoreSearch: true, cacheName: CACHE }).then(r => {
       if (r) return r;
       return fetch(req).catch(() => {
-        if (req.mode === 'navigate') return caches.match('index.html');
+        if (req.mode === 'navigate') return caches.match('index.html', { cacheName: CACHE });
         return Response.error();
       });
     })

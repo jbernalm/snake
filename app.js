@@ -25,8 +25,42 @@
     try { localStorage.setItem(clave, JSON.stringify(valor)); } catch { /* sin espacio */ }
   }
 
-  const aj = Object.assign({}, AJ_DEFECTO, leer(CLAVE_AJ, {}));
-  let est = leer(CLAVE_EST, {});
+  // Todas las apps comparten origen (jbernalm.github.io) y, por tanto, localStorage:
+  // lo leído se valida antes de usarlo, por si otra app o una copia dañada lo ha cambiado.
+  const PERMITIDOS = {
+    tema: ['auto', 'claro', 'oscuro'],
+    modo: ['clasico', 'sinparedes', 'obstaculos'],
+    velocidad: ['lenta', 'normal', 'rapida'],
+  };
+  function limpiarAjustes(bruto) {
+    const r = Object.assign({}, AJ_DEFECTO);
+    for (const k of Object.keys(AJ_DEFECTO)) {
+      const v = bruto[k];
+      if (PERMITIDOS[k]) { if (PERMITIDOS[k].includes(v)) r[k] = v; }
+      else if (typeof v === 'boolean') r[k] = v;
+    }
+    return r;
+  }
+  const CAMPOS_EST = ['jugadas', 'mejor', 'suma', 'manzanas', 'doradas', 'maxLargo', 'tiempo'];
+  function limpiarEstadisticas(bruto) {
+    const r = {};
+    for (const m of PERMITIDOS.modo) {
+      for (const v of PERMITIDOS.velocidad) {
+        const d = bruto[`${m}|${v}`];
+        if (!d || typeof d !== 'object') continue;
+        const e = {};
+        for (const c of CAMPOS_EST) {
+          const n = Math.floor(Number(d[c]));
+          e[c] = Number.isFinite(n) && n > 0 ? n : 0;
+        }
+        r[`${m}|${v}`] = e;
+      }
+    }
+    return r;
+  }
+
+  const aj = limpiarAjustes(leer(CLAVE_AJ, {}));
+  let est = limpiarEstadisticas(leer(CLAVE_EST, {}));
   const guardarAj = () => guardar(CLAVE_AJ, aj);
 
   const NOMBRE_MODO = { clasico: 'Clásico', sinparedes: 'Sin paredes', obstaculos: 'Obstáculos' };
@@ -47,7 +81,7 @@
   function aplicarTema() {
     const oscuro = aj.tema === 'oscuro' || (aj.tema === 'auto' && mqOscuro.matches);
     document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
-    $('meta[name="theme-color"]').setAttribute('content', oscuro ? '#0f1411' : '#eef3ec');
+    $('meta[name="theme-color"]').setAttribute('content', oscuro ? '#121714' : '#ebdcc8');
     if (juego) { cols = Snake.colores(); pintar(); }
   }
   mqOscuro.addEventListener('change', aplicarTema);
@@ -97,9 +131,9 @@
     segmentado($('#sel-velocidad'), aj.velocidad, v => { aj.velocidad = v; guardarAj(); pintarInicio(); });
     $('#desc-modo').textContent = DESC_MODO[aj.modo];
     const mejor = estDe(aj.modo, aj.velocidad).mejor;
-    $('#record-inicio').innerHTML = mejor
-      ? `Récord en ${NOMBRE_MODO[aj.modo]} · ${NOMBRE_VEL[aj.velocidad]}: <strong>${mejor}</strong>`
-      : 'Aún no hay récord en esta combinación';
+    $('#record-titulo').textContent = mejor ? 'Récord' : 'Aún sin récord';
+    $('#record-inicio').textContent = `${NOMBRE_MODO[aj.modo]} · ${NOMBRE_VEL[aj.velocidad]}`;
+    $('#record-cifra').textContent = mejor ? String(mejor) : '—';
   }
 
   $('#btn-jugar').addEventListener('click', () => {
@@ -179,7 +213,9 @@
   function botonBarra() {
     const b = $('#btn-menu-juego');
     const jugando = estado === 'jugando';
-    b.textContent = jugando ? '❚❚' : (estado === 'pausa' ? '▶' : '‹');
+    b.classList.toggle('estado-pausa', jugando);
+    b.classList.toggle('estado-seguir', estado === 'pausa');
+    b.classList.toggle('estado-volver', !jugando && estado !== 'pausa');
     b.setAttribute('aria-label', jugando ? 'Pausa' : (estado === 'pausa' ? 'Seguir' : 'Menú'));
   }
 
@@ -436,8 +472,26 @@
       ['Mayor largo', d => d.maxLargo || '—'],
       ['Tiempo', d => d.tiempo ? formatoTiempo(d.tiempo) : '—'],
     ];
+    // Gráfica: récord de cada velocidad; la elegida en el inicio, en acento
+    const mejores = datos.map(d => d.mejor);
+    const tope = Math.max(...mejores);
+    $('#est-graf-titulo').textContent = `Mejor récord en ${NOMBRE_MODO[modoEst]}`;
+    $('#est-graf-cifra').textContent = tope ? String(tope) : '—';
+    const barras = $('#est-barras');
+    barras.textContent = '';
+    vels.forEach((v, k) => {
+      const i = document.createElement('i');
+      const b = document.createElement('b');
+      b.textContent = mejores[k] ? String(mejores[k]) : '—';
+      i.appendChild(b);
+      if (!mejores[k]) i.classList.add('vacia');
+      if (v === aj.velocidad) i.classList.add('actual');
+      i.style.height = tope ? Math.max(4, Math.round(100 * mejores[k] / tope)) + '%' : '4px';
+      barras.appendChild(i);
+    });
+
     let html = '<table class="tabla-est"><thead><tr><th></th>' +
-      vels.map(v => `<th>${NOMBRE_VEL[v]}</th>`).join('') + '</tr></thead><tbody>';
+      vels.map(v => `<th${v === aj.velocidad ? ' class="actual"' : ''}>${NOMBRE_VEL[v]}</th>`).join('') + '</tr></thead><tbody>';
     for (const [nombre, f, dest] of filas) {
       html += `<tr><td>${nombre}</td>` + datos.map(d => `<td${dest ? ' class="destacado"' : ''}>${f(d)}</td>`).join('') + '</tr>';
     }

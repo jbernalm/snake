@@ -235,10 +235,10 @@ const Snake = (() => {
     const cs = getComputedStyle(document.documentElement);
     const v = n => cs.getPropertyValue(n).trim();
     return {
-      tablero: v('--tablero'), alt: v('--tablero-alt'), linea: v('--linea'),
-      serpiente: v('--serpiente'), cabeza: v('--serpiente-cabeza'), ojos: v('--ojos'),
-      manzana: v('--manzana'), dorada: v('--dorada'), muro: v('--muro'), peligro: v('--peligro'),
-      hoja: '#3f9142',
+      tablero: v('--t-casilla'), alt: v('--t-casilla-alt'),
+      serpiente: v('--t-serpiente'), cabeza: v('--t-cabeza'), ojos: v('--t-ojos'),
+      manzana: v('--t-manzana'), hoja: v('--t-hoja'), dorada: v('--t-dorada'), anillo: v('--t-anillo'),
+      muro: v('--t-muro'), muroBorde: v('--t-muro-borde'), peligro: v('--t-choque'),
     };
   }
 
@@ -263,9 +263,13 @@ const Snake = (() => {
 
     // Muros
     ctx.fillStyle = col.muro;
+    ctx.strokeStyle = col.muroBorde;
+    ctx.lineWidth = Math.max(1, c * 0.06);
     for (const i of juego.muros) {
       const x = i % COLS, y = (i - x) / COLS;
-      rectRedondo(ctx, x * c + 1, y * c + 1, c - 2, c - 2, c * 0.18);
+      const b = ctx.lineWidth / 2 + 1;
+      rectRedondo(ctx, x * c + b, y * c + b, c - 2 * b, c - 2 * b, c * 0.16);
+      ctx.stroke();
     }
 
     // Manzana
@@ -277,7 +281,7 @@ const Snake = (() => {
       const parpadeo = g.resta < 1500 && Math.floor(g.resta / 150) % 2 === 0;
       if (!parpadeo) dibujarManzana(ctx, g, c, col.dorada, col.hoja);
       const cx = g.x * c + c / 2, cy = g.y * c + c / 2;
-      ctx.strokeStyle = col.dorada;
+      ctx.strokeStyle = col.anillo;
       ctx.lineWidth = Math.max(2, c * 0.09);
       ctx.beginPath();
       ctx.arc(cx, cy, c * 0.62, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.max(0, g.resta / g.total));
