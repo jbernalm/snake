@@ -269,7 +269,7 @@
         procesar(juego.paso());
         pasos++;
       }
-      pintar();
+      if (pasos) pintar();       // entre paso y paso no cambia nada
       if (estado === 'jugando') raf = requestAnimationFrame(marco);
     };
     raf = requestAnimationFrame(marco);

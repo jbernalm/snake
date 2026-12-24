@@ -32,9 +32,18 @@
   /* Tablero (solo de Snake) */
   --t-casilla: #f2e8d9;
   --t-casilla-alt: #ebdfcc;
-  --t-serpiente: #5e6b4e;
-  --t-cabeza: #46513a;
+  --t-tinta: #262a1f;
+  --t-dorso: #5e6b4e;
+  --t-punto: #97a382;
+  --t-vientre: #c26a4b;
+  --t-escama: #5e2415;
+  --t-cabeza: #5e6b4e;
+  --t-collar: #e3a12c;
   --t-ojos: #f7f1e7;
+  --t-pupila: #15171a;
+  --t-equis: #f7f1e7;
+  --t-bigote: #f7f1e7;
+  --t-pulpa: #f7f1e7;
   --t-muro: #aeb896;
   --t-muro-borde: #46513a;
   --t-manzana: #a3361f;
@@ -61,9 +70,18 @@
 
   --t-casilla: #1a201b;
   --t-casilla-alt: #1f2620;
-  --t-serpiente: #86907a;
-  --t-cabeza: #b3bba5;
-  --t-ojos: #121714;
+  --t-tinta: #0b0e0c;
+  --t-dorso: #86907a;
+  --t-punto: #b3bba5;
+  --t-vientre: #b9654b;
+  --t-escama: #451b10;
+  --t-cabeza: #86907a;
+  --t-collar: #f0b43c;
+  --t-ojos: #f4f5f7;
+  --t-pupila: #0b0e0c;
+  --t-equis: #0b0e0c;
+  --t-bigote: #d4cab4;
+  --t-pulpa: #d4cab4;
   --t-muro: #3f473c;
   --t-muro-borde: #86907a;
   --t-manzana: #e2674c;
@@ -119,12 +137,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .inicio-cabecera { text-align: center; margin: 12px 0 4px; }
 .inicio-cabecera h1 { margin: 10px 0 0; font-size: 40px; font-weight: 800; letter-spacing: -.01em; line-height: 1; }
-.logo { width: 150px; height: auto; display: inline-block; }
-.l-cuerpo { fill: var(--t-serpiente); }
-.l-cabeza { fill: var(--t-cabeza); }
-.l-ojo { fill: var(--t-ojos); }
-.l-manzana { fill: var(--t-manzana); }
-.l-hoja { fill: var(--t-hoja); }
+.logo { width: 230px; max-width: 80%; height: auto; display: inline-block; overflow: visible; }
+@media (max-height: 700px) { .logo { width: 160px; } }
+.logo path, .logo ellipse, .logo circle { stroke-linejoin: round; stroke-linecap: round; }
+.l-dorso { fill: var(--t-dorso); }
+.l-vientre { fill: var(--t-vientre); }
+.l-punto { fill: none; stroke: var(--t-punto); stroke-width: 1.5; }
+.l-escama { fill: none; stroke: var(--t-escama); stroke-width: 1; }
+.l-linea { fill: none; stroke: var(--t-tinta); stroke-width: 1.3; }
+.l-borde { fill: none; stroke: var(--t-tinta); stroke-width: 1.7; }
+.l-cabeza { fill: var(--t-cabeza); stroke: var(--t-tinta); }
+.l-trazo { fill: none; stroke: var(--t-tinta); }
+.l-bigote { fill: none; stroke: var(--t-bigote); }
+.l-collar { fill: var(--t-collar); stroke: var(--t-tinta); }
+.l-tinta { fill: var(--t-tinta); }
+.l-ojo { fill: var(--t-ojos); stroke: var(--t-tinta); }
+.l-pupila { fill: var(--t-pupila); }
+.l-manzana { fill: var(--t-manzana); stroke: var(--t-tinta); }
+.l-hoja { fill: var(--t-hoja); stroke: var(--t-tinta); }
 
 .grupo { display: flex; flex-direction: column; gap: 8px; }
 
